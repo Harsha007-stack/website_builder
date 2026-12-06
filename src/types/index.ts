@@ -4,6 +4,8 @@
 
 export type AIModel = 'gemini' | 'grok';
 export type OutputFormat = 'html' | 'react';
+export type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
+export type SaveAction = () => Promise<void>;
 
 export interface Message {
   id: string;

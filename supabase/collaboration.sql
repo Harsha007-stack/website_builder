@@ -1,4 +1,4 @@
--- Run this once in the Supabase SQL Editor.
+-- Run this in the Supabase SQL Editor; safe to re-run for schema updates.
 
 create table if not exists public.collaborative_projects (
   id uuid primary key default gen_random_uuid(),
@@ -6,6 +6,8 @@ create table if not exists public.collaborative_projects (
   title text not null default 'Untitled project',
   document jsonb not null default '{"html":"","css":"","js":"","fullHtml":""}'::jsonb
     check (jsonb_typeof(document) = 'object'),
+  messages jsonb not null default '[]'::jsonb
+    check (jsonb_typeof(messages) = 'array'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -30,13 +32,15 @@ create table if not exists public.project_invites (
 );
 
 alter table public.project_invites alter column email drop not null;
+alter table public.collaborative_projects
+  add column if not exists messages jsonb not null default '[]'::jsonb;
 
 alter table public.collaborative_projects enable row level security;
 alter table public.project_members enable row level security;
 alter table public.project_invites enable row level security;
 
 grant select, insert on public.collaborative_projects to authenticated;
-grant update (title, document, updated_at) on public.collaborative_projects to authenticated;
+grant update (title, document, messages, updated_at) on public.collaborative_projects to authenticated;
 grant select on public.project_members to authenticated;
 grant select, insert on public.project_invites to authenticated;
 

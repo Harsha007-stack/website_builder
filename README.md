@@ -255,8 +255,8 @@ Please refer to the repository's license information before redistributing or us
 
 ## Live collaboration
 
-Run [`supabase/collaboration.sql`](./supabase/collaboration.sql) in the Supabase SQL Editor and enable **Anonymous Sign-Ins** under Supabase Auth providers. This lets collaborators join without email. In the app, open **Collaborate**, choose **Continue without email**, and start a shared project. Create an invite link and send it directly or use **Share on WhatsApp**.
+Run [`supabase/collaboration.sql`](./supabase/collaboration.sql) in the Supabase SQL Editor and enable **Anonymous Sign-Ins** under Supabase Auth providers. Re-run the script after schema updates. This lets collaborators join without email. In the app, open **Collaborate**, choose **Continue without email**, and start a shared project. Create an invite link and send it directly or use **Share on WhatsApp**.
 
-Anyone holding an invite link can join; links expire in 7 days and work once. Anonymous sessions are tied to the current browser, so signing out or clearing its site data can lose access. Edits save automatically and sync through Supabase Realtime. Concurrent simultaneous edits use last-save-wins behavior; this is not a conflict-free editing engine.
+The **Save** button saves the current code and conversation to Supabase; edits and AI responses also save automatically. Anyone holding an invite link can join; links expire in 7 days and work once. Anonymous sessions are tied to the current browser, so signing out or clearing its site data can lose access. Updates sync through Supabase Realtime. Concurrent simultaneous edits use last-save-wins behavior; this is not a conflict-free editing engine.
 
 For production, consider enabling CAPTCHA for anonymous sign-ins to reduce automated account abuse.

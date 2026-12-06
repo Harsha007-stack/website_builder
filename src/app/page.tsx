@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
-import { Message, AIModel, OutputFormat, ParsedCode } from '@/types';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { Message, AIModel, OutputFormat, ParsedCode, SaveAction, SaveStatus } from '@/types';
 import { generateId, extractCode, isCompleteHtmlDocument, parseHtmlCode } from '@/lib/utils';
 import Toolbar from '@/components/Toolbar';
 import ChatPanel from '@/components/ChatPanel';
@@ -20,8 +20,35 @@ export default function HomePage() {
   const [activeView, setActiveView] = useState<'preview' | 'code'>('preview');
   const [currentCode, setCurrentCode] = useState<ParsedCode>(EMPTY_CODE);
   const [isCollaborationOpen, setIsCollaborationOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const [saveError, setSaveError] = useState('');
+  const saveActionRef = useRef<SaveAction | null>(null);
 
   const streamingMsgIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('invite')) {
+      setIsCollaborationOpen(true);
+    }
+  }, []);
+
+  const registerSaveAction = useCallback((action: SaveAction | null) => {
+    saveActionRef.current = action;
+  }, []);
+
+  const handleSaveStatusChange = useCallback((status: SaveStatus, errorMessage = '') => {
+    setSaveStatus(status);
+    setSaveError(errorMessage);
+    if (status === 'error') setIsCollaborationOpen(true);
+  }, []);
+
+  const handleSave = useCallback(() => {
+    if (!saveActionRef.current) {
+      setIsCollaborationOpen(true);
+      return;
+    }
+    void saveActionRef.current();
+  }, []);
 
   const handleSend = useCallback(
     async (prompt: string) => {
@@ -64,8 +91,24 @@ export default function HomePage() {
         });
 
         if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || 'Generation failed');
+          const responseText = await response.text();
+          let message = `Generation failed (HTTP ${response.status}).`;
+
+          try {
+            const responseData: unknown = JSON.parse(responseText);
+            if (typeof responseData === 'object' && responseData !== null) {
+              const errorValue = (responseData as { error?: unknown; message?: unknown }).error
+                ?? (responseData as { message?: unknown }).message;
+              if (typeof errorValue === 'string' && errorValue.trim()) {
+                message = errorValue;
+              }
+            }
+          } catch {
+            const plainText = responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (plainText && plainText.length <= 300) message = plainText;
+          }
+
+          throw new Error(message);
         }
 
         if (!response.body) throw new Error('No response body');
@@ -161,6 +204,9 @@ export default function HomePage() {
         onToggleDark={() => setIsDark((d) => !d)}
         onViewChange={setActiveView}
         onOpenCollaboration={() => setIsCollaborationOpen(true)}
+        onSave={handleSave}
+        saveStatus={saveStatus}
+        saveError={saveError}
       />
 
       {/* Main layout */}
@@ -188,7 +234,11 @@ export default function HomePage() {
       </main>
       <CollaborationPanel
         code={currentCode}
+        messages={messages}
         onCodeChange={setCurrentCode}
+        onMessagesChange={setMessages}
+        registerSaveAction={registerSaveAction}
+        onSaveStatusChange={handleSaveStatusChange}
         isOpen={isCollaborationOpen}
         onClose={() => setIsCollaborationOpen(false)}
       />

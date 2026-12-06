@@ -11,10 +11,11 @@ import {
   Moon,
   Bot,
   UsersRound,
+  Save,
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { ParsedCode, AIModel, OutputFormat } from '@/types';
+import { ParsedCode, AIModel, OutputFormat, SaveStatus } from '@/types';
 import ModelSelector from './ModelSelector';
 
 interface ToolbarProps {
@@ -28,6 +29,9 @@ interface ToolbarProps {
   onToggleDark: () => void;
   onViewChange: (view: 'preview' | 'code') => void;
   onOpenCollaboration: () => void;
+  onSave: () => void;
+  saveStatus: SaveStatus;
+  saveError: string;
 }
 
 export default function Toolbar({
@@ -41,6 +45,9 @@ export default function Toolbar({
   onToggleDark,
   onViewChange,
   onOpenCollaboration,
+  onSave,
+  saveStatus,
+  saveError,
 }: ToolbarProps) {
   const [copied, setCopied] = useState(false);
 
@@ -119,6 +126,26 @@ export default function Toolbar({
             <span>Code</span>
           </button>
         </div>
+
+        <div className="toolbar-divider" />
+
+        <button
+          className={`btn-icon btn-icon-label toolbar-save ${saveStatus === 'error' ? 'toolbar-save-error' : ''}`}
+          onClick={onSave}
+          disabled={saveStatus === 'saving'}
+          title={saveError || 'Save changes to Supabase'}
+        >
+          <Save size={15} />
+          <span>
+            {saveStatus === 'saving'
+              ? 'Saving…'
+              : saveStatus === 'saved'
+                ? 'Saved'
+                : saveStatus === 'error'
+                  ? 'Save failed'
+                  : 'Save'}
+          </span>
+        </button>
 
         <div className="toolbar-divider" />
 

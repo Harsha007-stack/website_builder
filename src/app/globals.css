@@ -333,6 +333,10 @@ textarea, input {
   background: var(--border);
 }
 
+.toolbar-save-error {
+  color: var(--red);
+}
+
 /* ---- App Main Layout ---- */
 .app-main {
   display: flex;
