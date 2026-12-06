@@ -7,6 +7,7 @@ import Toolbar from '@/components/Toolbar';
 import ChatPanel from '@/components/ChatPanel';
 import PreviewPanel from '@/components/PreviewPanel';
 import CodeEditor from '@/components/CodeEditor';
+import CollaborationPanel from '@/components/CollaborationPanel';
 
 const EMPTY_CODE: ParsedCode = { html: '', css: '', js: '', fullHtml: '' };
 
@@ -18,6 +19,7 @@ export default function HomePage() {
   const [isDark, setIsDark] = useState(true);
   const [activeView, setActiveView] = useState<'preview' | 'code'>('preview');
   const [currentCode, setCurrentCode] = useState<ParsedCode>(EMPTY_CODE);
+  const [isCollaborationOpen, setIsCollaborationOpen] = useState(false);
 
   const streamingMsgIdRef = useRef<string | null>(null);
 
@@ -158,6 +160,7 @@ export default function HomePage() {
         onFormatChange={setFormat}
         onToggleDark={() => setIsDark((d) => !d)}
         onViewChange={setActiveView}
+        onOpenCollaboration={() => setIsCollaborationOpen(true)}
       />
 
       {/* Main layout */}
@@ -179,10 +182,16 @@ export default function HomePage() {
           {activeView === 'preview' ? (
             <PreviewPanel htmlContent={currentCode.fullHtml} />
           ) : (
-            <CodeEditor code={currentCode} isDark={isDark} />
+            <CodeEditor code={currentCode} isDark={isDark} onChange={setCurrentCode} />
           )}
         </section>
       </main>
+      <CollaborationPanel
+        code={currentCode}
+        onCodeChange={setCurrentCode}
+        isOpen={isCollaborationOpen}
+        onClose={() => setIsCollaborationOpen(false)}
+      />
     </div>
   );
 }

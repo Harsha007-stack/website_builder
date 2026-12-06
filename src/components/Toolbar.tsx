@@ -10,6 +10,7 @@ import {
   Sun,
   Moon,
   Bot,
+  UsersRound,
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -26,6 +27,7 @@ interface ToolbarProps {
   onFormatChange: (format: OutputFormat) => void;
   onToggleDark: () => void;
   onViewChange: (view: 'preview' | 'code') => void;
+  onOpenCollaboration: () => void;
 }
 
 export default function Toolbar({
@@ -38,6 +40,7 @@ export default function Toolbar({
   onFormatChange,
   onToggleDark,
   onViewChange,
+  onOpenCollaboration,
 }: ToolbarProps) {
   const [copied, setCopied] = useState(false);
 
@@ -90,6 +93,13 @@ export default function Toolbar({
 
       {/* Right controls */}
       <div className="toolbar-right">
+        <button className="btn-icon btn-icon-label" onClick={onOpenCollaboration} title="Collaborate">
+          <UsersRound size={15} />
+          <span>Collaborate</span>
+        </button>
+
+        <div className="toolbar-divider" />
+
         {/* View toggle */}
         <div className="selector-group">
           <button

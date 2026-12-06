@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { ParsedCode } from '@/types';
+import { parseHtmlCode } from '@/lib/utils';
 
 // Monaco must be loaded client-side only
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
@@ -10,6 +11,7 @@ const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false 
 interface CodeEditorProps {
   code: ParsedCode;
   isDark: boolean;
+  onChange: (code: ParsedCode) => void;
 }
 
 type TabId = 'full' | 'html' | 'css' | 'js';
@@ -21,7 +23,7 @@ const tabs: { id: TabId; label: string; language: string }[] = [
   { id: 'js', label: 'JavaScript', language: 'javascript' },
 ];
 
-export default function CodeEditor({ code, isDark }: CodeEditorProps) {
+export default function CodeEditor({ code, isDark, onChange }: CodeEditorProps) {
   const [activeTab, setActiveTab] = useState<TabId>('full');
 
   const getContent = (): string => {
@@ -38,16 +40,31 @@ export default function CodeEditor({ code, isDark }: CodeEditorProps) {
     return tabs.find((t) => t.id === activeTab)?.language || 'html';
   };
 
-  if (!code.fullHtml) {
-    return (
-      <div className="editor-empty">
-        <div className="editor-empty-content">
-          <div style={{ fontSize: '2.5rem' }}>💻</div>
-          <p>Generated code will appear here</p>
-        </div>
-      </div>
-    );
-  }
+  const handleChange = (value: string | undefined) => {
+    if (value === undefined) return;
+    if (activeTab === 'full') {
+      onChange(parseHtmlCode(value));
+      return;
+    }
+
+    const updated = { ...code, [activeTab]: value };
+    const styleTag = updated.css ? `<style>\n${updated.css}\n</style>` : '';
+    const scriptTag = updated.js ? `<script>\n${updated.js}\n</script>` : '';
+    let fullHtml = updated.html;
+
+    if (styleTag) {
+      fullHtml = /<\/head>/i.test(fullHtml)
+        ? fullHtml.replace(/<\/head>/i, `${styleTag}\n</head>`)
+        : fullHtml.replace(/<body\b[^>]*>/i, (openingBody) => `${styleTag}\n${openingBody}`);
+    }
+    if (scriptTag) {
+      fullHtml = /<\/body>/i.test(fullHtml)
+        ? fullHtml.replace(/<\/body>/i, `${scriptTag}\n</body>`)
+        : `${fullHtml}\n${scriptTag}`;
+    }
+
+    onChange({ ...updated, fullHtml });
+  };
 
   return (
     <div className="code-editor-container">
@@ -77,9 +94,10 @@ export default function CodeEditor({ code, isDark }: CodeEditorProps) {
           height="100%"
           language={getLanguage()}
           value={getContent()}
+          onChange={handleChange}
           theme={isDark ? 'vs-dark' : 'light'}
           options={{
-            readOnly: true,
+            readOnly: false,
             minimap: { enabled: false },
             scrollBeyondLastLine: false,
             fontSize: 13,

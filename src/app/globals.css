@@ -181,6 +181,152 @@ textarea, input {
   flex-shrink: 0;
 }
 
+.collaboration-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.collaboration-dialog {
+  width: min(480px, 100%);
+  padding: 22px;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.collaboration-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.collaboration-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.collaboration-heading p,
+.collaboration-hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.collaboration-heading p {
+  margin: 6px 0 0;
+}
+
+.collaboration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collaboration-email-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.collaboration-action {
+  width: 100%;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.collaboration-form label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.collaboration-form-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.collaboration-form input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.collaboration-form input:focus {
+  border-color: var(--blue);
+}
+
+.collaboration-share-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collaboration-share-link {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.collaboration-share-link span {
+  flex: 1;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collaboration-hint {
+  margin: 0;
+}
+
+.collaboration-error {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-size: 13px;
+}
+
+.collaboration-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.collaboration-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collaboration-signout {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.collaboration-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #35c98a;
+  box-shadow: 0 0 8px rgba(53, 201, 138, 0.6);
+}
+
 .toolbar-divider {
   width: 1px;
   height: 20px;
